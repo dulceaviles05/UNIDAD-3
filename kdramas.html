@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>KDrama Finder</title>
+
+  <link rel="stylesheet" href="kdramas.css">
+</head>
+
+<body>
+
+  <div class="container">
+
+    <h1 class="title">KDrama CANDY</h1>
+    <p class="subtitle">Busca tus K-Dramas favoritos ✨</p>
+
+    <div class="search-box">
+
+      <input
+        type="text"
+        id="searchInput"
+        class="search-input"
+        placeholder="Ejemplo: Goblin, Vincenzo..."
+      >
+
+      <button class="search-button" onclick="searchDramas()">
+        Buscar
+      </button>
+
+    </div>
+
+    <div id="results" class="grid"></div>
+
+  </div>
+
+  <script>
+
+    async function searchDramas() {
+
+      const search = document.getElementById("searchInput").value;
+      const results = document.getElementById("results");
+
+      if (!search) return;
+
+      results.innerHTML = "<p>Buscando dramas...</p>";
+
+      try {
+
+        const response = await fetch(
+          `https://api.tvmaze.com/search/shows?q=${search}`
+        );
+
+        const data = await response.json();
+
+        results.innerHTML = "";
+
+        data.forEach((item) => {
+
+          const show = item.show;
+
+          results.innerHTML += `
+          
+            <div class="card">
+
+              <img 
+                src="${
+                  show.image
+                  ? show.image.medium
+                  : 'https://via.placeholder.com/300x400?text=No+Image'
+                }"
+              >
+
+              <div class="card-content">
+
+                <h2 class="card-title">${show.name}</h2>
+
+                <p>⭐ ${show.rating.average || "Sin rating"}</p>
+
+                <div>
+
+                  ${show.genres.map(
+                    genre =>
+                    `<span class="genre">${genre}</span>`
+                  ).join("")}
+
+                </div>
+
+                <p>
+                  ${show.summary || "No hay descripción disponible."}
+                </p>
+
+              </div>
+
+            </div>
+
+          `;
+        });
+
+      } catch (error) {
+
+        results.innerHTML = "<p>Error al buscar dramas.</p>";
+        console.log(error);
+
+      }
+
+    }
+
+  </script>
+
+</body>
+</html>
